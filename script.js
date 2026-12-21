@@ -8,7 +8,13 @@ const state = {
   mealSlot: localStorage.getItem("dabba_slot") || "Lunch",
   filter: "all",
   searchQuery: "",
-  openMenus: {}
+  openMenus: {},
+  // Funnel state (Screens 3 & 4)
+  draft: {
+    kitchenId: "katori",
+    mealType: "Lunch", // Breakfast | Lunch | Dinner | Combo
+    planKey: "weekly"  // daily | weekly | monthly
+  }
 };
 
 // Elements
@@ -46,6 +52,11 @@ function fssaiBadgeHTML(pureVeg) {
 // Switch visible screen
 function navigateTo(screenName) {
   state.currentScreen = screenName;
+  const isFunnel = screenName === "plans" || screenName === "customize";
+
+  document.getElementById("mainTopbar").classList.toggle("hidden", isFunnel);
+  document.getElementById("bottomBar").classList.toggle("hidden", isFunnel);
+  document.getElementById("screensWrap").style.paddingBottom = isFunnel ? "0px" : "72px";
 
   document.querySelectorAll(".screen").forEach((sec) => {
     sec.classList.toggle("active", sec.id === `screen-${screenName}`);
@@ -57,6 +68,169 @@ function navigateTo(screenName) {
 
   window.scrollTo({ top: 0, behavior: "instant" });
 }
+
+// ============================================================================
+// Phase 3: Subscription Plans (Screen 3)
+// ============================================================================
+
+function getDraftBaseMealRate(kitchen, mealType) {
+  if (mealType === "Breakfast") return kitchen.breakfastPrice;
+  if (mealType === "Combo") return kitchen.pricePerMeal * 2 - 15; // ₹15/day combo discount
+  return kitchen.pricePerMeal;
+}
+
+function getPlanOptions(kitchen, mealType) {
+  const dailyRate = getDraftBaseMealRate(kitchen, mealType);
+  const mealsPerDay = mealType === "Combo" ? 2 : 1;
+  const monthlyPerDay = Math.round(dailyRate * 0.95); // 5% monthly discount
+
+  return [
+    {
+      key: "daily",
+      title: "1-Day Trial",
+      days: 1,
+      mealCount: 1 * mealsPerDay,
+      total: dailyRate,
+      perMeal: Math.round(dailyRate / mealsPerDay),
+      sub: "Try one dabba tomorrow before subscribing",
+      badge: ""
+    },
+    {
+      key: "weekly",
+      title: "Weekly Plan",
+      days: 5,
+      mealCount: 5 * mealsPerDay,
+      total: dailyRate * 5,
+      perMeal: Math.round(dailyRate / mealsPerDay),
+      sub: `5 weekdays (Mon–Fri) · ${5 * mealsPerDay} meals total`,
+      badge: "POPULAR"
+    },
+    {
+      key: "monthly",
+      title: "Monthly Plan",
+      days: 20,
+      mealCount: 20 * mealsPerDay,
+      total: monthlyPerDay * 20,
+      perMeal: Math.round(monthlyPerDay / mealsPerDay),
+      sub: `20 weekdays (4 weeks) · ${20 * mealsPerDay} meals total`,
+      badge: "SAVE 5%"
+    }
+  ];
+}
+
+function openPlansForKitchen(kitchenId) {
+  state.draft.kitchenId = kitchenId;
+  state.draft.mealType = state.mealSlot;
+  state.draft.planKey = "weekly";
+  renderPlans();
+  navigateTo("plans");
+}
+
+function renderPlans() {
+  const kitchen = KITCHENS.find((k) => k.id === state.draft.kitchenId) || KITCHENS[0];
+  document.getElementById("plansKitchenTitle").textContent = kitchen.name;
+
+  document.getElementById("plansKitchenSummary").innerHTML = `
+    <img src="${kitchen.image}" alt="${kitchen.name}" class="kms-thumb" />
+    <div class="kms-body">
+      <div class="kms-title">
+        ${fssaiBadgeHTML(kitchen.pureVeg)}
+        <span>${kitchen.name}</span>
+        <span class="rating-pill">★ ${kitchen.rating}</span>
+      </div>
+      <p class="kms-sub">${kitchen.packaging} · FSSAI ${kitchen.fssai}</p>
+    </div>
+  `;
+
+  // 1. Meal type options
+  const mealChoices = [
+    { type: "Breakfast", time: "8:00 – 9:00 AM window", price: kitchen.breakfastPrice, unit: "/meal" },
+    { type: "Lunch", time: "12:30 – 1:30 PM window", price: kitchen.pricePerMeal, unit: "/meal" },
+    { type: "Dinner", time: "7:30 – 8:30 PM window", price: kitchen.pricePerMeal, unit: "/meal" },
+    {
+      type: "Combo",
+      label: "Lunch + Dinner",
+      time: "Both afternoon & evening drops",
+      price: kitchen.pricePerMeal * 2 - 15,
+      unit: "/day"
+    }
+  ];
+
+  const mealRadiosEl = document.getElementById("planMealRadios");
+  mealRadiosEl.innerHTML = mealChoices
+    .map((m) => {
+      const selected = state.draft.mealType === m.type;
+      return `
+        <button type="button" class="radio-row ${selected ? "selected" : ""}" data-meal-type="${m.type}">
+          <span class="radio-dot"></span>
+          <span class="radio-main">
+            <strong>${m.label || m.type}</strong>
+            <span>${m.time}</span>
+          </span>
+          <span class="radio-price">₹${m.price}${m.unit}</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  mealRadiosEl.querySelectorAll("[data-meal-type]").forEach((row) => {
+    row.addEventListener("click", () => {
+      state.draft.mealType = row.dataset.mealType;
+      renderPlans();
+    });
+  });
+
+  // 2. Plan duration cards
+  const plans = getPlanOptions(kitchen, state.draft.mealType);
+  const durationEl = document.getElementById("planDurationCards");
+  durationEl.innerHTML = plans
+    .map((p) => {
+      const selected = state.draft.planKey === p.key;
+      return `
+        <button type="button" class="plan-card ${selected ? "selected" : ""}" data-plan-key="${p.key}">
+          <div class="pc-left">
+            <div class="pc-title-line">
+              <strong>${p.title}</strong>
+              ${p.badge ? `<span class="save-tag">${p.badge}</span>` : ""}
+            </div>
+            <p class="pc-sub">${p.sub}</p>
+          </div>
+          <div class="pc-right">
+            <span class="pc-total">₹${p.total.toLocaleString("en-IN")}</span>
+            <span class="pc-per-meal">₹${p.perMeal}/meal</span>
+          </div>
+        </button>
+      `;
+    })
+    .join("");
+
+  durationEl.querySelectorAll("[data-plan-key]").forEach((card) => {
+    card.addEventListener("click", () => {
+      state.draft.planKey = card.dataset.planKey;
+      renderPlans();
+    });
+  });
+
+  // 3. Sticky bar summary
+  const activePlan = plans.find((p) => p.key === state.draft.planKey) || plans[1];
+  const mealLabel = state.draft.mealType === "Combo" ? "Lunch + Dinner" : state.draft.mealType;
+  document.getElementById("plansBarMeta").textContent = `${activePlan.title} · ${activePlan.mealCount} ${
+    activePlan.mealCount === 1 ? "meal" : "meals"
+  } (${mealLabel})`;
+  document.getElementById("plansBarTotal").textContent = `₹${activePlan.total.toLocaleString("en-IN")}`;
+}
+
+document.getElementById("plansBackBtn").addEventListener("click", () => {
+  navigateTo("providers");
+});
+
+document.getElementById("goToCustomizeBtn").addEventListener("click", () => {
+  if (typeof openCustomizeScreen === "function") {
+    openCustomizeScreen();
+  } else {
+    showToast("Opening customization...");
+  }
+});
 
 // Render top location details & home batch info
 function renderHome() {
