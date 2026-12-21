@@ -472,13 +472,15 @@ document.getElementById("confirmPlanBtn").addEventListener("click", () => {
     hostelName: hostel.name,
     startDay: state.draft.startDay,
     totalPaid: finalPayable,
+    perMealValue: Math.round(finalPayable / activePlan.mealCount),
     status: "Active",
+    trackStage: 1,
     pausedDays: [],
     credits: 0
   };
 
   state.activeSubscription = newSub;
-  localStorage.setItem("dabba_active_sub", JSON.stringify(newSub));
+  saveSubscription();
 
   document.getElementById("confirmModalText").textContent =
     `Your ${newSub.mealType.toLowerCase()} dabba from ${newSub.kitchenName} begins ${newSub.startDay.toLowerCase()}.`;
@@ -495,9 +497,17 @@ document.getElementById("confirmPlanBtn").addEventListener("click", () => {
   document.getElementById("confirmModal").classList.remove("hidden");
 });
 
+document.getElementById("modalManageBtn").addEventListener("click", () => {
+  document.getElementById("confirmModal").classList.add("hidden");
+  renderHome();
+  renderSubscription();
+  navigateTo("subscription");
+});
+
 document.getElementById("modalDoneBtn").addEventListener("click", () => {
   document.getElementById("confirmModal").classList.add("hidden");
   renderHome();
+  renderSubscription();
   navigateTo("home");
 });
 
@@ -511,14 +521,19 @@ function renderHome() {
   const activeSubEl = document.getElementById("homeActiveSub");
   if (state.activeSubscription) {
     const sub = state.activeSubscription;
+    const isPaused = sub.status === "Paused";
     activeSubEl.classList.remove("hidden");
     activeSubEl.innerHTML = `
       <div>
         <strong>${sub.kitchenName} · ${sub.planTitle}</strong>
-        <span>${sub.diet} · ${sub.windowLabel} · Starts ${sub.startDay.toLowerCase()}</span>
+        <span>${sub.diet} · ${sub.windowLabel} · Tap to manage</span>
       </div>
-      <span class="active-sub-pill">ACTIVE</span>
+      <span class="active-sub-pill ${isPaused ? "paused" : ""}">${isPaused ? "PAUSED" : "ACTIVE"}</span>
     `;
+    activeSubEl.onclick = () => {
+      renderSubscription();
+      navigateTo("subscription");
+    };
   } else {
     activeSubEl.classList.add("hidden");
   }
@@ -735,14 +750,313 @@ document.querySelectorAll(".filter-chip").forEach((chip) => {
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.nav;
-    if (target === "home" || target === "providers") {
-      navigateTo(target);
-    } else {
-      showToast("My Plan opens once you subscribe (Phase 5 management screen next)");
+    if (target === "subscription") {
+      renderSubscription();
     }
+    navigateTo(target);
   });
 });
+
+// ============================================================================
+// Phase 5: My Subscription (Screen 5 — Manage, Pause/Skip & Track)
+// ============================================================================
+
+const UPCOMING_WEEKDAYS = [
+  { id: "Tue", label: "Tomorrow · Tue" },
+  { id: "Wed", label: "Wednesday" },
+  { id: "Thu", label: "Thursday" },
+  { id: "Fri", label: "Friday" },
+  { id: "Mon", label: "Next Monday" }
+];
+
+const TRACKER_STAGES = [
+  "Order locked after 9:00 AM cutoff",
+  "Kitchen cooking & tamper-sealing batch",
+  "Out for delivery in hostel gate crate",
+  "Dropped at mapped hostel gate rack"
+];
+
+function saveSubscription() {
+  if (state.activeSubscription) {
+    localStorage.setItem("dabba_active_sub", JSON.stringify(state.activeSubscription));
+  } else {
+    localStorage.removeItem("dabba_active_sub");
+  }
+}
+
+function loadSampleSubscription() {
+  const k = KITCHENS[0];
+  const hostel = HOSTELS[state.hostelId];
+  state.activeSubscription = {
+    kitchenId: k.id,
+    kitchenName: k.name,
+    planKey: "weekly",
+    planTitle: "Weekly Plan",
+    mealType: "Lunch",
+    mealCount: 5,
+    diet: "Veg",
+    portion: "Standard (3 Phulka + Rice)",
+    spice: "Medium",
+    windowLabel: "12:30 – 1:00 PM",
+    hostelId: state.hostelId,
+    hostelName: hostel.name,
+    startDay: "Tomorrow",
+    totalPaid: 600,
+    perMealValue: 120,
+    status: "Active",
+    trackStage: 1,
+    pausedDays: [],
+    credits: 0
+  };
+  saveSubscription();
+  renderHome();
+  renderSubscription();
+  showToast("Sample Weekly Lunch plan loaded");
+}
+
+function renderSubscription() {
+  const container = document.getElementById("mySubscriptionContainer");
+  const sub = state.activeSubscription;
+
+  if (!sub) {
+    container.innerHTML = `
+      <div class="empty-plan-box">
+        <h2>No active dabba subscription</h2>
+        <p>Subscribe to a verified campus kitchen for daily gate deliveries, or load a sample plan to test pause, skip, and live batch tracking.</p>
+        <div class="empty-plan-actions">
+          <button type="button" class="btn-primary" id="emptyBrowseBtn">Browse kitchens</button>
+          <button type="button" class="btn-secondary" id="emptySampleBtn">Load sample active plan</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("emptyBrowseBtn").onclick = () => navigateTo("providers");
+    document.getElementById("emptySampleBtn").onclick = () => loadSampleSubscription();
+    return;
+  }
+
+  const kitchen = KITCHENS.find((k) => k.id === sub.kitchenId) || KITCHENS[0];
+  const isPaused = sub.status === "Paused";
+  const pausedDays = sub.pausedDays || [];
+  const perMeal = sub.perMealValue || Math.round(sub.totalPaid / Math.max(1, sub.mealCount));
+  const stageIdx = typeof sub.trackStage === "number" ? sub.trackStage : 1;
+
+  // Determine next active weekday
+  const scheduleDays = UPCOMING_WEEKDAYS.slice(0, Math.min(5, sub.mealCount));
+  const nextActiveDay = scheduleDays.find((d) => !pausedDays.includes(d.id));
+  const nextMenuObj = nextActiveDay
+    ? kitchen.weeklyMenu.find((m) => m.day === nextActiveDay.id) || kitchen.weeklyMenu[0]
+    : null;
+
+  const activeDeliveriesLeft = Math.max(0, sub.mealCount - pausedDays.length);
+
+  container.innerHTML = `
+    <div class="plan-overview-block">
+      <div class="po-top">
+        <div class="po-kitchen-row">
+          <img src="${kitchen.image}" alt="${kitchen.name}" class="po-thumb" />
+          <div>
+            <h1>${kitchen.name}</h1>
+            <p class="po-meta">${sub.planTitle} · ${sub.mealType} · ${sub.diet}</p>
+            <p class="po-meta">${sub.portion} · ${sub.spice}</p>
+          </div>
+        </div>
+        <span class="status-tag ${isPaused ? "paused" : ""}">${isPaused ? "PAUSED" : "ACTIVE"}</span>
+      </div>
+
+      <div class="po-metrics">
+        <div class="po-metric">
+          <span>Scheduled</span>
+          <strong>${isPaused ? "On hold" : `${activeDeliveriesLeft} meals`}</strong>
+        </div>
+        <div class="po-metric">
+          <span>Skipped days</span>
+          <strong>${pausedDays.length}</strong>
+        </div>
+        <div class="po-metric">
+          <span>Wallet credit</span>
+          <strong class="credit-val">₹${(sub.credits || 0).toLocaleString("en-IN")}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Next Meal & Live Batch Tracker -->
+    <div class="form-section">
+      <div class="next-drop-card">
+        <div class="nd-head">
+          <span class="nd-eyebrow">${isPaused ? "SUBSCRIPTION PAUSED" : "NEXT SCHEDULED DROP"}</span>
+          <span class="nd-cutoff">Edit before 9:00 AM</span>
+        </div>
+        ${
+          isPaused
+            ? `<p class="nd-title">Deliveries paused</p>
+               <p class="nd-dish">Resume your plan anytime before 9:00 AM to join the next hostel gate batch.</p>`
+            : !nextActiveDay
+            ? `<p class="nd-title">All upcoming days skipped</p>
+               <p class="nd-dish">₹${(sub.credits || 0).toLocaleString("en-IN")} saved in wallet credit. Resume any day below.</p>`
+            : `<p class="nd-title">${nextActiveDay.label} · ${sub.windowLabel}</p>
+               <p class="nd-dish">${nextMenuObj.menu}</p>
+               <div class="tracker-steps">
+                 ${TRACKER_STAGES.map((label, idx) => {
+                   const cls = idx < stageIdx ? "done" : idx === stageIdx ? "current" : "";
+                   return `
+                     <div class="track-row ${cls}">
+                       <span class="track-dot"></span>
+                       <span>${label}</span>
+                     </div>
+                   `;
+                 }).join("")}
+               </div>
+               <div class="nd-track-footer">
+                 <span class="nd-gate">Drop: ${sub.hostelName}</span>
+                 <button type="button" class="text-link" id="advanceTrackerBtn">
+                   ${stageIdx < 3 ? "Simulate next stage →" : "Reset tracker"}
+                 </button>
+               </div>`
+        }
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Upcoming Schedule with Per-Day Skip / Resume -->
+    <div class="form-section">
+      <div class="block-head">
+        <h2 class="form-heading">Upcoming meals</h2>
+        <span class="cutoff-hint">+₹${perMeal} credit per skip</span>
+      </div>
+
+      <div class="schedule-list">
+        ${scheduleDays
+          .map((d) => {
+            const menuObj = kitchen.weeklyMenu.find((m) => m.day === d.id) || kitchen.weeklyMenu[0];
+            const isSkipped = pausedDays.includes(d.id);
+            return `
+              <div class="sched-row ${isSkipped ? "skipped" : ""}">
+                <div class="sched-info">
+                  <div class="sched-day-line">
+                    <strong>${d.label}</strong>
+                    ${isSkipped ? `<span class="skip-badge">SKIPPED</span>` : ""}
+                  </div>
+                  <p class="sched-menu">${menuObj.menu}</p>
+                </div>
+                <button
+                  type="button"
+                  class="skip-toggle-btn ${isSkipped ? "resume" : ""}"
+                  data-skip-day="${d.id}"
+                >
+                  ${isSkipped ? "Resume" : "Skip"}
+                </button>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Manage & Support Controls -->
+    <div class="form-section">
+      <h2 class="form-heading">Plan controls</h2>
+      <div class="manage-actions-grid">
+        <button type="button" class="btn-secondary" id="modifySubBtn">
+          Modify order
+        </button>
+        <button type="button" class="btn-secondary" id="togglePausePlanBtn">
+          ${isPaused ? "Resume plan" : "Pause plan"}
+        </button>
+      </div>
+
+      <div class="support-strip">
+        <div>
+          <strong>Missed drop or broken seal?</strong>
+          <span>Instant wallet refund without waiting on chat</span>
+        </div>
+        <button type="button" class="text-link" id="claimIssueCreditBtn">Claim ₹${perMeal}</button>
+      </div>
+
+      <button type="button" class="danger-link" id="switchKitchenBtn">
+        Cancel current plan &amp; switch kitchen
+      </button>
+    </div>
+  `;
+
+  // Bind live tracker simulation button
+  const advBtn = document.getElementById("advanceTrackerBtn");
+  if (advBtn) {
+    advBtn.onclick = () => {
+      sub.trackStage = stageIdx < 3 ? stageIdx + 1 : 0;
+      saveSubscription();
+      renderSubscription();
+    };
+  }
+
+  // Bind per-day Skip / Resume buttons
+  container.querySelectorAll("[data-skip-day]").forEach((btn) => {
+    btn.onclick = () => {
+      const dayId = btn.dataset.skipDay;
+      const idx = sub.pausedDays.indexOf(dayId);
+      if (idx === -1) {
+        sub.pausedDays.push(dayId);
+        sub.credits = (sub.credits || 0) + perMeal;
+        showToast(`Skipped ${dayId} · ₹${perMeal} added to wallet credit`);
+      } else {
+        sub.pausedDays.splice(idx, 1);
+        sub.credits = Math.max(0, (sub.credits || 0) - perMeal);
+        showToast(`Resumed ${dayId} delivery`);
+      }
+      saveSubscription();
+      renderSubscription();
+    };
+  });
+
+  // Bind Modify Order button
+  document.getElementById("modifySubBtn").onclick = () => {
+    state.draft.kitchenId = sub.kitchenId;
+    state.draft.planKey = sub.planKey || "weekly";
+    state.draft.mealType = sub.mealType === "Lunch + Dinner" ? "Combo" : sub.mealType;
+    state.draft.diet = sub.diet;
+    state.draft.portion = sub.portion;
+    state.draft.spice = sub.spice;
+    openCustomizeScreen();
+  };
+
+  // Bind Pause / Resume Entire Plan
+  document.getElementById("togglePausePlanBtn").onclick = () => {
+    sub.status = isPaused ? "Active" : "Paused";
+    saveSubscription();
+    renderHome();
+    renderSubscription();
+    showToast(sub.status === "Paused" ? "Plan paused — no meals billed" : "Plan resumed");
+  };
+
+  // Bind Instant Gate Issue Credit
+  document.getElementById("claimIssueCreditBtn").onclick = (e) => {
+    if (sub.issueClaimed) {
+      showToast("Gate issue credit already applied for today");
+      return;
+    }
+    sub.issueClaimed = true;
+    sub.credits = (sub.credits || 0) + perMeal;
+    saveSubscription();
+    renderSubscription();
+    showToast(`₹${perMeal} instant credit added to wallet`);
+  };
+
+  // Bind Cancel & Switch Kitchen
+  document.getElementById("switchKitchenBtn").onclick = () => {
+    state.activeSubscription = null;
+    saveSubscription();
+    renderHome();
+    renderSubscription();
+    navigateTo("providers");
+    showToast("Previous plan cleared — pick a new kitchen");
+  };
+}
 
 // Initial render
 renderHome();
 renderProviders();
+renderSubscription();

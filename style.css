@@ -1383,6 +1383,381 @@ select {
   white-space: nowrap;
 }
 
+.active-sub-pill.paused {
+  background-color: #d97706;
+}
+
+.active-sub-banner {
+  cursor: pointer;
+}
+
+.modal-secondary-btn {
+  margin-top: 8px;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 8px;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   SCREEN 5: MY SUBSCRIPTION (MANAGE, PAUSE / SKIP & TRACK)
+   ========================================================================== */
+
+.sub-manage-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.empty-plan-box {
+  padding: 38px 20px;
+  text-align: center;
+}
+
+.empty-plan-box h2 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.empty-plan-box p {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+
+.empty-plan-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.btn-secondary {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background-color: #f6f6f8;
+}
+
+/* Plan Header Summary */
+.plan-overview-block {
+  padding: 16px;
+}
+
+.po-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.po-kitchen-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.po-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.po-kitchen-row h1 {
+  font-size: 1.04rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.po-meta {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.status-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background-color: var(--green-bg);
+  color: #115e3e;
+  flex-shrink: 0;
+}
+
+.status-tag.paused {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.po-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background-color: #f7f7f9;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 11px;
+}
+
+.po-metric span {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.po-metric strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 1px;
+}
+
+.po-metric strong.credit-val {
+  color: var(--rating-green);
+}
+
+/* Next Meal & Live Batch Tracker */
+.next-drop-card {
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  padding: 13px 14px;
+  background-color: #fcfaf7;
+}
+
+.nd-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.nd-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+}
+
+.nd-cutoff {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.nd-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.nd-dish {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  margin-bottom: 12px;
+}
+
+/* 4-Stage Batch Delivery Tracker */
+.tracker-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.77rem;
+  color: var(--ink-light);
+}
+
+.track-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--line-strong);
+  flex-shrink: 0;
+}
+
+.track-row.done {
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.track-row.done .track-dot {
+  background-color: var(--rating-green);
+}
+
+.track-row.current {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.track-row.current .track-dot {
+  background-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(241, 87, 0, 0.18);
+}
+
+.nd-track-footer {
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nd-gate {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+/* Upcoming Days Skip/Resume List */
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sched-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--line);
+  background-color: var(--surface);
+}
+
+.sched-row:last-child {
+  border-bottom: none;
+}
+
+.sched-row.skipped {
+  background-color: #f8f8fa;
+}
+
+.sched-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.sched-day-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 2px;
+}
+
+.sched-day-line strong {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sched-row.skipped .sched-day-line strong {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+.skip-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #92400e;
+  background-color: #fef3c7;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.sched-menu {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skip-toggle-btn {
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.skip-toggle-btn.resume {
+  border-color: var(--brand);
+  color: var(--brand);
+  background-color: var(--brand-tint);
+}
+
+/* Plan Action Buttons */
+.manage-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.support-strip {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  background-color: #fafafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.support-strip div strong {
+  display: block;
+  font-size: 0.79rem;
+  color: var(--ink);
+}
+
+.support-strip div span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.danger-link {
+  display: block;
+  margin: 14px auto 0;
+  background: none;
+  border: none;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Active Subscription Strip on Home */
 .active-sub-banner {
   margin: 12px 16px 0;

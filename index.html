@@ -172,6 +172,13 @@
         </section>
 
         <!-- ================================================================
+             SCREEN 5: MY SUBSCRIPTION (MANAGE, PAUSE / SKIP & TRACK)
+             ================================================================ -->
+        <section id="screen-subscription" class="screen">
+          <div id="mySubscriptionContainer" class="sub-manage-wrap"></div>
+        </section>
+
+        <!-- ================================================================
              SCREEN 3: SUBSCRIPTION PLANS
              ================================================================ -->
         <section id="screen-plans" class="screen">
@@ -347,7 +354,10 @@
           <h2>Subscription active</h2>
           <p id="confirmModalText" class="modal-sub"></p>
           <div id="confirmModalDetails" class="modal-receipt"></div>
-          <button type="button" class="btn-primary full-width-btn" id="modalDoneBtn">
+          <button type="button" class="btn-primary full-width-btn" id="modalManageBtn">
+            View &amp; manage my plan
+          </button>
+          <button type="button" class="modal-secondary-btn" id="modalDoneBtn">
             Back to Dabba Home
           </button>
         </div>
