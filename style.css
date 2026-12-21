@@ -123,18 +123,16 @@ select {
 }
 
 .location-select {
-  appearance: none;
-  -webkit-appearance: none;
   border: none;
   background: transparent;
   font-size: 0.92rem;
   font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.01em;
-  padding-right: 20px;
+  padding-right: 4px;
   cursor: pointer;
   outline: none;
-  max-width: 235px;
+  max-width: 245px;
   text-overflow: ellipsis;
 }
 
@@ -172,6 +170,8 @@ select {
 /* Main Screen Container */
 .screens-wrap {
   flex: 1;
+  display: flex;
+  flex-direction: column;
   padding-bottom: 72px;
 }
 
@@ -180,7 +180,9 @@ select {
 }
 
 .screen.active {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .section-divider {
@@ -1081,6 +1083,7 @@ select {
 .funnel-bar {
   position: sticky;
   bottom: 0;
+  margin-top: auto;
   background-color: var(--surface);
   border-top: 1px solid var(--line-strong);
   padding: 11px 16px;
@@ -1158,7 +1161,7 @@ select {
   color: var(--ink);
 }
 
-.diet-card span {
+.diet-card > span {
   display: block;
   font-size: 0.72rem;
   color: var(--ink-muted);
