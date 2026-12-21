@@ -13,8 +13,14 @@ const state = {
   draft: {
     kitchenId: "katori",
     mealType: "Lunch", // Breakfast | Lunch | Dinner | Combo
-    planKey: "weekly"  // daily | weekly | monthly
-  }
+    planKey: "weekly", // daily | weekly | monthly
+    diet: "Veg",       // Veg | Non-Veg
+    portion: "Standard (3 Phulka + Rice)",
+    spice: "Medium",
+    windowId: "l1",
+    startDay: "Tomorrow"
+  },
+  activeSubscription: JSON.parse(localStorage.getItem("dabba_active_sub") || "null")
 };
 
 // Elements
@@ -225,11 +231,274 @@ document.getElementById("plansBackBtn").addEventListener("click", () => {
 });
 
 document.getElementById("goToCustomizeBtn").addEventListener("click", () => {
-  if (typeof openCustomizeScreen === "function") {
-    openCustomizeScreen();
-  } else {
-    showToast("Opening customization...");
+  openCustomizeScreen();
+});
+
+// ============================================================================
+// Phase 4: Customize Subscription (Screen 4)
+// ============================================================================
+
+const PORTION_OPTIONS = [
+  { label: "Standard (3 Phulka + Rice)", detail: "3 soft phulkas, half jeera rice, dal & sabzi" },
+  { label: "All Roti (5 Phulka, no rice)", detail: "5 phulka rotis with dal, sabzi & salad" },
+  { label: "Rice Bowl (Extra Rice + 2 Roti)", detail: "Full steamed rice portion, 2 phulkas, dal & sabzi" }
+];
+
+const SPICE_OPTIONS = ["Low oil & mild", "Medium", "Extra spicy"];
+
+function getAvailableWindows(mealType) {
+  if (mealType === "Combo") {
+    return [
+      { id: "c1", label: "12:30–1:00 PM & 7:30–8:00 PM", batchStudents: 15, tag: "Main lunch + dinner drops" },
+      { id: "c2", label: "1:00–1:30 PM & 8:00–8:30 PM", batchStudents: 9, tag: "Late class + library batch" }
+    ];
   }
+  return DELIVERY_WINDOWS[mealType] || DELIVERY_WINDOWS.Lunch;
+}
+
+function openCustomizeScreen() {
+  const kitchen = KITCHENS.find((k) => k.id === state.draft.kitchenId) || KITCHENS[0];
+  if (kitchen.pureVeg) {
+    state.draft.diet = "Veg";
+  }
+  const wins = getAvailableWindows(state.draft.mealType);
+  if (!wins.some((w) => w.id === state.draft.windowId)) {
+    state.draft.windowId = wins[0].id;
+  }
+  renderCustomize();
+  navigateTo("customize");
+}
+
+function renderCustomize() {
+  const kitchen = KITCHENS.find((k) => k.id === state.draft.kitchenId) || KITCHENS[0];
+  const plans = getPlanOptions(kitchen, state.draft.mealType);
+  const activePlan = plans.find((p) => p.key === state.draft.planKey) || plans[1];
+  const mealLabel = state.draft.mealType === "Combo" ? "Lunch + Dinner" : state.draft.mealType;
+  const hostel = HOSTELS[state.hostelId];
+
+  // Top recap strip
+  document.getElementById("customizePlanRecap").innerHTML = `
+    <img src="${kitchen.image}" alt="${kitchen.name}" class="kms-thumb" />
+    <div class="kms-body">
+      <div class="kms-title">
+        <span>${kitchen.name}</span>
+      </div>
+      <p class="kms-sub">${activePlan.title} · ${activePlan.mealCount} ${
+    activePlan.mealCount === 1 ? "meal" : "meals"
+  } (${mealLabel})</p>
+    </div>
+  `;
+
+  // 1. Veg / Non-Veg cards
+  const addonPerMeal = kitchen.nonVegAddon || 20;
+  const dietEl = document.getElementById("dietSelector");
+  const pureVegNotice = document.getElementById("pureVegNotice");
+  pureVegNotice.classList.toggle("hidden", !kitchen.pureVeg);
+
+  dietEl.innerHTML = `
+    <button type="button" class="diet-card ${state.draft.diet === "Veg" ? "selected" : ""}" data-diet="Veg">
+      <div class="diet-card-top">
+        ${fssaiBadgeHTML(true)}
+        <strong>Vegetarian</strong>
+      </div>
+      <span>Daily homestyle dal, seasonal sabzi, roti &amp; rice</span>
+    </button>
+
+    <button
+      type="button"
+      class="diet-card ${state.draft.diet === "Non-Veg" ? "selected" : ""} ${kitchen.pureVeg ? "disabled" : ""}"
+      data-diet="Non-Veg"
+      ${kitchen.pureVeg ? "disabled" : ""}
+    >
+      <div class="diet-card-top">
+        ${fssaiBadgeHTML(false)}
+        <strong>Non-Veg</strong>
+      </div>
+      <span>${kitchen.pureVeg ? "Not served here" : `Egg / chicken 3x week (+₹${addonPerMeal}/meal)`}</span>
+    </button>
+  `;
+
+  dietEl.querySelectorAll("[data-diet]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      state.draft.diet = btn.dataset.diet;
+      renderCustomize();
+    });
+  });
+
+  // 2. Portion base
+  const portionEl = document.getElementById("portionSelector");
+  portionEl.innerHTML = PORTION_OPTIONS.map((opt) => {
+    const selected = state.draft.portion === opt.label;
+    return `
+      <button type="button" class="radio-row ${selected ? "selected" : ""}" data-portion="${opt.label}">
+        <span class="radio-dot"></span>
+        <span class="radio-main">
+          <strong>${opt.label}</strong>
+          <span>${opt.detail}</span>
+        </span>
+      </button>
+    `;
+  }).join("");
+
+  portionEl.querySelectorAll("[data-portion]").forEach((row) => {
+    row.addEventListener("click", () => {
+      state.draft.portion = row.dataset.portion;
+      renderCustomize();
+    });
+  });
+
+  // 3. Spice pills
+  const spiceEl = document.getElementById("spiceSelector");
+  spiceEl.innerHTML = SPICE_OPTIONS.map((sp) => {
+    const selected = state.draft.spice === sp;
+    return `<button type="button" class="choice-pill ${selected ? "selected" : ""}" data-spice="${sp}">${sp}</button>`;
+  }).join("");
+
+  spiceEl.querySelectorAll("[data-spice]").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      state.draft.spice = pill.dataset.spice;
+      renderCustomize();
+    });
+  });
+
+  // 4. Delivery windows
+  const wins = getAvailableWindows(state.draft.mealType);
+  const selectedWin = wins.find((w) => w.id === state.draft.windowId) || wins[0];
+  state.draft.windowId = selectedWin.id;
+
+  const winEl = document.getElementById("windowSelector");
+  winEl.innerHTML = wins
+    .map((w) => {
+      const selected = w.id === state.draft.windowId;
+      return `
+        <button type="button" class="radio-row ${selected ? "selected" : ""}" data-win="${w.id}">
+          <span class="radio-dot"></span>
+          <span class="radio-main">
+            <strong>${w.label}</strong>
+            <span>${w.tag} · ${w.batchStudents} students in hostel batch</span>
+          </span>
+          <span class="radio-price" style="color: var(--rating-green);">FREE</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  winEl.querySelectorAll("[data-win]").forEach((row) => {
+    row.addEventListener("click", () => {
+      state.draft.windowId = row.dataset.win;
+      renderCustomize();
+    });
+  });
+
+  // 5. Hostel drop point & start day
+  document.getElementById("customizeHostelName").textContent = hostel.name;
+  document.getElementById("customizeHostelArea").textContent = hostel.area;
+
+  document.querySelectorAll("#startDaySelector [data-start]").forEach((chip) => {
+    chip.classList.toggle("active", chip.dataset.start === state.draft.startDay);
+    chip.onclick = () => {
+      state.draft.startDay = chip.dataset.start;
+      renderCustomize();
+    };
+  });
+
+  // 6. Itemized Bill
+  const nonVegExtra =
+    state.draft.diet === "Non-Veg" && !kitchen.pureVeg ? addonPerMeal * activePlan.mealCount : 0;
+  const finalPayable = activePlan.total + nonVegExtra;
+  const savedDelivery = activePlan.mealCount * 30;
+
+  document.getElementById("billBreakdown").innerHTML = `
+    <div class="bill-row">
+      <span>Meal plan (${activePlan.mealCount} ${activePlan.mealCount === 1 ? "meal" : "meals"})</span>
+      <span>₹${activePlan.total.toLocaleString("en-IN")}</span>
+    </div>
+    ${
+      nonVegExtra > 0
+        ? `<div class="bill-row">
+             <span>Non-Veg plan upgrade</span>
+             <span>+₹${nonVegExtra.toLocaleString("en-IN")}</span>
+           </div>`
+        : ""
+    }
+    <div class="bill-row">
+      <span>Hostel gate batch delivery</span>
+      <span class="bill-free"><s>₹${savedDelivery}</s> FREE</span>
+    </div>
+    <div class="bill-row">
+      <span>Sealed dabba packaging</span>
+      <span>₹0</span>
+    </div>
+    <div class="bill-total-row">
+      <span>To Pay</span>
+      <span>₹${finalPayable.toLocaleString("en-IN")}</span>
+    </div>
+  `;
+
+  document.getElementById("confirmBarMeta").textContent = `${activePlan.title} · ${state.draft.diet}`;
+  document.getElementById("confirmBarTotal").textContent = `₹${finalPayable.toLocaleString("en-IN")}`;
+}
+
+document.getElementById("customizeBackBtn").addEventListener("click", () => {
+  navigateTo("plans");
+});
+
+document.getElementById("confirmPlanBtn").addEventListener("click", () => {
+  const kitchen = KITCHENS.find((k) => k.id === state.draft.kitchenId) || KITCHENS[0];
+  const plans = getPlanOptions(kitchen, state.draft.mealType);
+  const activePlan = plans.find((p) => p.key === state.draft.planKey) || plans[1];
+  const wins = getAvailableWindows(state.draft.mealType);
+  const selectedWin = wins.find((w) => w.id === state.draft.windowId) || wins[0];
+  const hostel = HOSTELS[state.hostelId];
+  const addonPerMeal = kitchen.nonVegAddon || 20;
+  const nonVegExtra =
+    state.draft.diet === "Non-Veg" && !kitchen.pureVeg ? addonPerMeal * activePlan.mealCount : 0;
+  const finalPayable = activePlan.total + nonVegExtra;
+  const mealLabel = state.draft.mealType === "Combo" ? "Lunch + Dinner" : state.draft.mealType;
+
+  const newSub = {
+    kitchenId: kitchen.id,
+    kitchenName: kitchen.name,
+    planKey: activePlan.key,
+    planTitle: activePlan.title,
+    mealType: mealLabel,
+    mealCount: activePlan.mealCount,
+    diet: state.draft.diet,
+    portion: state.draft.portion,
+    spice: state.draft.spice,
+    windowLabel: selectedWin.label,
+    hostelId: state.hostelId,
+    hostelName: hostel.name,
+    startDay: state.draft.startDay,
+    totalPaid: finalPayable,
+    status: "Active",
+    pausedDays: [],
+    credits: 0
+  };
+
+  state.activeSubscription = newSub;
+  localStorage.setItem("dabba_active_sub", JSON.stringify(newSub));
+
+  document.getElementById("confirmModalText").textContent =
+    `Your ${newSub.mealType.toLowerCase()} dabba from ${newSub.kitchenName} begins ${newSub.startDay.toLowerCase()}.`;
+
+  document.getElementById("confirmModalDetails").innerHTML = `
+    <div class="receipt-line"><span>Plan</span><strong>${newSub.planTitle} (${newSub.mealCount} meals)</strong></div>
+    <div class="receipt-line"><span>Preference</span><strong>${newSub.diet} · ${newSub.spice}</strong></div>
+    <div class="receipt-line"><span>Portion</span><strong>${newSub.portion}</strong></div>
+    <div class="receipt-line"><span>Drop window</span><strong>${newSub.windowLabel}</strong></div>
+    <div class="receipt-line"><span>Drop point</span><strong>${newSub.hostelName}</strong></div>
+    <div class="receipt-line"><span>Paid</span><strong>₹${newSub.totalPaid.toLocaleString("en-IN")}</strong></div>
+  `;
+
+  document.getElementById("confirmModal").classList.remove("hidden");
+});
+
+document.getElementById("modalDoneBtn").addEventListener("click", () => {
+  document.getElementById("confirmModal").classList.add("hidden");
+  renderHome();
+  navigateTo("home");
 });
 
 // Render top location details & home batch info
@@ -237,6 +506,22 @@ function renderHome() {
   const hostel = HOSTELS[state.hostelId];
   hostelSelect.value = state.hostelId;
   locationSubtext.textContent = hostel.area;
+
+  // Show active subscription strip if user already confirmed a plan
+  const activeSubEl = document.getElementById("homeActiveSub");
+  if (state.activeSubscription) {
+    const sub = state.activeSubscription;
+    activeSubEl.classList.remove("hidden");
+    activeSubEl.innerHTML = `
+      <div>
+        <strong>${sub.kitchenName} · ${sub.planTitle}</strong>
+        <span>${sub.diet} · ${sub.windowLabel} · Starts ${sub.startDay.toLowerCase()}</span>
+      </div>
+      <span class="active-sub-pill">ACTIVE</span>
+    `;
+  } else {
+    activeSubEl.classList.add("hidden");
+  }
 
   const windows = DELIVERY_WINDOWS[state.mealSlot];
   const primaryWin = windows[0];

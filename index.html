@@ -240,7 +240,121 @@
 
         </section>
 
+        <!-- ================================================================
+             SCREEN 4: CUSTOMIZE SUBSCRIPTION
+             ================================================================ -->
+        <section id="screen-customize" class="screen">
+
+          <div class="subscreen-header">
+            <button type="button" class="back-btn" id="customizeBackBtn" aria-label="Back to plans">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M15 19l-7-7 7-7" stroke="#1B1E24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="subscreen-title-group">
+              <span class="step-counter">STEP 2 OF 2</span>
+              <h1>Customize subscription</h1>
+            </div>
+          </div>
+
+          <div id="customizePlanRecap" class="kitchen-mini-summary"></div>
+
+          <div class="section-divider"></div>
+
+          <!-- 1. Food Preference (Veg / Non-Veg) -->
+          <div class="form-section">
+            <h2 class="form-heading">Food preference</h2>
+            <div id="dietSelector" class="diet-grid"></div>
+            <p id="pureVegNotice" class="field-note hidden">
+              This is a Pure Veg kitchen — only vegetarian meals are prepared here.
+            </p>
+          </div>
+
+          <div class="section-divider"></div>
+
+          <!-- 2. Dabba Portion & Spice -->
+          <div class="form-section">
+            <h2 class="form-heading">Roti &amp; rice balance</h2>
+            <div id="portionSelector" class="radio-stack"></div>
+
+            <h2 class="form-heading spaced-heading">Spice &amp; oil level</h2>
+            <div id="spiceSelector" class="pill-choice-row"></div>
+          </div>
+
+          <div class="section-divider"></div>
+
+          <!-- 3. Delivery Window -->
+          <div class="form-section">
+            <div class="block-head">
+              <h2 class="form-heading">Delivery window</h2>
+              <span class="cutoff-hint">Batched gate drop</span>
+            </div>
+            <div id="windowSelector" class="radio-stack"></div>
+          </div>
+
+          <div class="section-divider"></div>
+
+          <!-- 4. Drop Point & Start Date -->
+          <div class="form-section">
+            <h2 class="form-heading">Drop-off gate &amp; start day</h2>
+            <div class="drop-box">
+              <div class="drop-line">
+                <svg class="pin-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" fill="#F15700"/>
+                  <circle cx="12" cy="9.5" r="2.5" fill="#FFFFFF"/>
+                </svg>
+                <div>
+                  <strong id="customizeHostelName">Hostel A · Main Gate</strong>
+                  <span id="customizeHostelArea">North Campus · Gate Rack 2</span>
+                </div>
+              </div>
+
+              <div class="start-day-row" id="startDaySelector">
+                <button type="button" class="start-chip active" data-start="Tomorrow">Start tomorrow</button>
+                <button type="button" class="start-chip" data-start="Next Monday">Start next Monday</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-divider"></div>
+
+          <!-- 5. Bill Summary -->
+          <div class="form-section">
+            <h2 class="form-heading">Bill details</h2>
+            <div id="billBreakdown" class="bill-card"></div>
+          </div>
+
+          <!-- Sticky Confirm Bar -->
+          <div class="funnel-bar">
+            <div class="funnel-price">
+              <span id="confirmBarMeta">To pay</span>
+              <strong id="confirmBarTotal">₹600</strong>
+            </div>
+            <button type="button" class="btn-primary funnel-cta" id="confirmPlanBtn">
+              Confirm plan
+            </button>
+          </div>
+
+        </section>
+
       </main>
+
+      <!-- Subscription Confirmed Modal Sheet -->
+      <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+          <div class="check-circle">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2>Subscription active</h2>
+          <p id="confirmModalText" class="modal-sub"></p>
+          <div id="confirmModalDetails" class="modal-receipt"></div>
+          <button type="button" class="btn-primary full-width-btn" id="modalDoneBtn">
+            Back to Dabba Home
+          </button>
+        </div>
+      </div>
 
       <!-- Toast Message -->
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
