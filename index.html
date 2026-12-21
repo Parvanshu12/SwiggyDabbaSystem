@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiggy Dabba — Campus Home-Style Meal Subscriptions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Outer wrapper centers the mobile app cleanly on laptop screens -->
+  <div class="app-wrapper">
+    <div class="phone-shell">
+
+      <!-- Top Header: Brand + Campus Drop-Zone Selector -->
+      <header class="app-header">
+        <div class="brand-row">
+          <div class="brand-logo">
+            <span class="logo-icon">🍱</span>
+            <div>
+              <span class="brand-swiggy">Swiggy</span>
+              <span class="brand-dabba">Dabba</span>
+            </div>
+          </div>
+          <span class="campus-pill">CAMPUS PILOT</span>
+        </div>
+
+        <div class="location-bar">
+          <span class="pin-dot">📍</span>
+          <label for="hostelSelect" class="sr-only">Select Hostel or PG</label>
+          <select id="hostelSelect" class="hostel-select">
+            <option value="hostel-a">Hostel A · Main Gate</option>
+            <option value="north-block-b">North Gate · Hostel Block B</option>
+            <option value="sector-4-pg">Sector 4 · Student PG Cluster</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content Area -->
+      <main class="app-content">
+
+        <!-- SCREEN 1: DABBA HOME -->
+        <section id="screen-home" class="screen active">
+
+          <!-- Hero Card -->
+          <div class="hero-card">
+            <div class="hero-image-wrap">
+              <img
+                src="images/hero-dabba.jpg"
+                alt="Fresh Indian home-style dabba meal with roti, dal, rice and sabzi"
+                class="hero-image"
+              />
+              <span class="hero-badge">Verified Local Tiffins</span>
+            </div>
+
+            <div class="hero-body">
+              <h1>Home-style meals, delivered to your hostel gate</h1>
+              <p>
+                Affordable weekly &amp; monthly tiffin plans from nearby kitchens.
+                Reschedule or skip any meal before cutoff.
+              </p>
+
+              <div class="hero-stats">
+                <div class="stat-chip">
+                  <strong>₹115</strong>
+                  <span>per meal onwards</span>
+                </div>
+                <div class="stat-chip">
+                  <strong>₹0</strong>
+                  <span>cluster delivery fee</span>
+                </div>
+                <div class="stat-chip">
+                  <strong>Easy Pause</strong>
+                  <span>skip before cutoff</span>
+                </div>
+              </div>
+
+              <button type="button" class="primary-btn" id="findKitchenBtn">
+                Find a Kitchen →
+              </button>
+            </div>
+          </div>
+
+          <!-- Campus Cluster Drop Notice -->
+          <div class="cluster-banner" id="clusterBanner">
+            <span class="cluster-icon">⚡</span>
+            <p id="clusterText">
+              <strong>Hostel A Batch Active:</strong> 14 students share the 12:30–1:00 PM gate drop.
+            </p>
+          </div>
+
+          <!-- Meal Timings Section -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2>Subscribe by Meal Slot</h2>
+              <span class="section-sub">Tap a slot to preview</span>
+            </div>
+
+            <div class="meal-slots" id="mealSlots">
+              <button type="button" class="meal-slot-card" data-slot="Breakfast">
+                <span class="slot-emoji">🌅</span>
+                <div class="slot-info">
+                  <strong>Breakfast</strong>
+                  <span>8:00 – 8:30 AM</span>
+                </div>
+                <span class="slot-price">From ₹85</span>
+              </button>
+
+              <button type="button" class="meal-slot-card selected" data-slot="Lunch">
+                <span class="slot-emoji">☀️</span>
+                <div class="slot-info">
+                  <div class="slot-title-row">
+                    <strong>Lunch</strong>
+                    <span class="popular-tag">Popular</span>
+                  </div>
+                  <span>12:30 – 1:00 PM</span>
+                </div>
+                <span class="slot-price">From ₹115</span>
+              </button>
+
+              <button type="button" class="meal-slot-card" data-slot="Dinner">
+                <span class="slot-emoji">🌙</span>
+                <div class="slot-info">
+                  <strong>Dinner</strong>
+                  <span>7:30 – 8:00 PM</span>
+                </div>
+                <span class="slot-price">From ₹115</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- How It Works Section -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2>How Swiggy Dabba Works</h2>
+            </div>
+
+            <div class="steps-list">
+              <div class="step-item">
+                <div class="step-num">1</div>
+                <div>
+                  <strong>Choose a verified local kitchen</strong>
+                  <p>Compare FSSAI-checked home kitchens, daily menus, and student ratings.</p>
+                </div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-num">2</div>
+                <div>
+                  <strong>Pick Weekly or Monthly subscription</strong>
+                  <p>Select Veg or Non-Veg preferences and a delivery window that fits your classes.</p>
+                </div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-num">3</div>
+                <div>
+                  <strong>Collect at gate or pause anytime</strong>
+                  <p>Skip meals before 9:00 AM cutoff when heading home or eating out — zero waste.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="disclaimer-note">
+            Prototype note: Prices and schedules are illustrative for the Swiggy Campus Challenge.
+          </p>
+        </section>
+
+      </main>
+
+      <!-- Simple Toast Notification for Feedback -->
+      <div id="toast" class="toast" aria-live="polite"></div>
+
+      <!-- Bottom App Navigation -->
+      <nav class="bottom-nav" aria-label="Main Navigation">
+        <button type="button" class="nav-item active" data-nav="home">
+          <span class="nav-icon">🏠</span>
+          <span>Dabba Home</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="providers">
+          <span class="nav-icon">🍲</span>
+          <span>Kitchens</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="subscription">
+          <span class="nav-icon">📅</span>
+          <span>My Plan</span>
+        </button>
+      </nav>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
