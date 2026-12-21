@@ -1,6 +1,7 @@
 # Swiggy Dabba — Campus Home-Style Meal Subscriptions
 
-**Live Public Prototype:** [https://parvanshu12.github.io/SwiggyDabbaSystem/](https://parvanshu12.github.io/SwiggyDabbaSystem/)
+**Live Public Prototype:** [https://parvanshu12.github.io/SwiggyDabbaSystem/](https://parvanshu12.github.io/SwiggyDabbaSystem/)  
+**Detailed Judge & Technical Documentation:** [PROJECT_DOCUMENTATION.md](./PROJECT_DOCUMENTATION.md)
 
 Swiggy Dabba integrates verified local tiffin (dabba) providers directly into Swiggy so college students in hostels, PGs, and rented flats can subscribe to affordable, regular, home-style meals with batched hostel-gate drops and flexible pause/skip controls.
 
