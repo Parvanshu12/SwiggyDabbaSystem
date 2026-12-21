@@ -20,8 +20,8 @@
 ## 2. Prototype Tech Stack & Database Architecture (For Programmers)
 
 ### Frontend & Runtime Stack
-- **Architecture:** Mobile-first Single-Page Application (SPA) built with semantic **HTML5**, modular **CSS3** (custom properties, responsive phone-shell layout), and **Vanilla ES6+ JavaScript**.
-- **Zero-Dependency Static Deployment:** Hosted on **GitHub Pages** over global CDN + HTTPS (`https://parvanshu12.github.io/SwiggyDabbaSystem/`). Choosing a zero-cold-start client architecture guarantees instant `<300ms` load times for evaluators on both mobile phones and desktop browsers with zero risk of free-tier backend server hibernation.
+- **Architecture:** Responsive Device-Adaptive Single-Page Web Application built with semantic **HTML5**, modular **CSS3** (mobile-first phone shell below `820px` + full-screen multi-column `swiggy.com` desktop layout at `820px` and above), and **Vanilla ES6+ JavaScript** (`script.js` for Student App + `partner.js` for Tiffin Kitchen Partner Console).
+- **Zero-Dependency Static Deployment:** Hosted on **GitHub Pages** over global CDN + HTTPS (`https://parvanshu12.github.io/SwiggyDabbaSystem/`). Choosing a zero-cold-start client architecture guarantees instant `<300ms` load times for evaluators on both mobile phones and desktop computers with zero risk of free-tier backend server hibernation.
 
 ### Which Database Does This Prototype Use?
 For instant, zero-login public evaluation, this prototype uses a **two-layer client data store**:
@@ -36,7 +36,10 @@ For instant, zero-login public evaluation, this prototype uses a **two-layer cli
 | :--- | :--- | :--- |
 | `dabba_hostel` | `string` | Selected campus drop-zone ID (`"hostel-a"`, `"north-block-b"`, `"sector-4-pg"`) |
 | `dabba_slot` | `string` | Active meal time browse filter (`"Breakfast"`, `"Lunch"`, `"Dinner"`) |
-| `dabba_active_sub` | `JSON Object` | Active student subscription record (schema below) |
+| `dabba_active_sub` | `JSON Object` | Active student subscription record (live-synced into Kitchen Partner manifest) |
+| `dabba_custom_kitchens` | `JSON Array` | New tiffin services onboarded via the Kitchen Partner `+ Register Kitchen` form |
+| `dabba_menu_overrides` | `JSON Object` | Live Mon–Fri menu timetable updates saved by kitchens in the Partner Console |
+| `dabba_batch_stages` | `JSON Object` | Current batch dispatch stage per kitchen (two-way synced with Student live tracker) |
 
 ```json
 {
@@ -135,10 +138,11 @@ As noted in the business case slides:
 
 ```text
 swiggy-dabba-system/
-├── index.html                 # App shell + all 5 screens & confirmation modal
-├── style.css                  # Swiggy visual design tokens, FSSAI marks & responsive mobile frame
-├── data.js                    # Seed data: 3 hostel clusters, 4 FSSAI kitchens, menus & batch windows
-├── script.js                  # State management, pricing math, customization bill & skip-credit logic
+├── index.html                 # Responsive shell for 5 Student screens + Kitchen Partner Console
+├── style.css                  # Mobile (<820px) + Full-screen Desktop (>=820px) Swiggy design system
+├── data.js                    # Seed data: 3 hostel clusters, 4 FSSAI kitchens, ops timetable & batch orders
+├── script.js                  # Student 5-screen flow, pricing math, bill & skip-credit logic
+├── partner.js                 # Kitchen Partner Console: deliveries, crate grouping, menu editor & onboarding
 ├── images/                    # Bundled local food, home-kitchen & hostel-gate handoff photos
 ├── README.md                  # Quick overview & live public link
 └── PROJECT_DOCUMENTATION.md   # Full judge + developer technical reference (this file)

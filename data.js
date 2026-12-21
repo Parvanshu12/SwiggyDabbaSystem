@@ -147,3 +147,194 @@ const DELIVERY_WINDOWS = {
     { id: "d2", label: "8:00 – 8:30 PM", batchStudents: 10, tag: "Evening library batch" }
   ]
 };
+
+// Daily Operational Timetable for Partner Kitchens
+const KITCHEN_OPS_TIMETABLE = [
+  {
+    time: "06:30 AM",
+    slot: "Breakfast",
+    stage: "Order Cutoff Locked",
+    detail: "Final breakfast headcount & portion split sent to kitchen"
+  },
+  {
+    time: "07:40 AM",
+    slot: "Breakfast",
+    stage: "Crate Handover",
+    detail: "Sealed breakfast dabbas grouped by hostel gate for rider pickup"
+  },
+  {
+    time: "09:00 AM",
+    slot: "Lunch",
+    stage: "Lunch Cutoff & Skip Lock",
+    detail: "Same-day lunch skips close; exact Veg/Non-Veg & Roti/Rice tally locked"
+  },
+  {
+    time: "10:00 – 11:45 AM",
+    slot: "Lunch",
+    stage: "Batch Cooking & Portioning",
+    detail: "Fresh preparation of dal, seasonal sabzi, phulkas, and rice bowls"
+  },
+  {
+    time: "12:05 PM",
+    slot: "Lunch",
+    stage: "Tamper-Seal & Crate Pickup",
+    detail: "Swiggy batch partner collects hostel-labelled insulated crates"
+  },
+  {
+    time: "12:30 – 1:30 PM",
+    slot: "Lunch",
+    stage: "Hostel Gate Batch Drops",
+    detail: "12:30–1:00 PM & 1:00–1:30 PM window handoffs at mapped campus gates"
+  },
+  {
+    time: "03:00 PM",
+    slot: "Dinner",
+    stage: "Dinner Cutoff Locked",
+    detail: "Evening hostel & PG dinner counts finalized for prep"
+  },
+  {
+    time: "07:10 PM",
+    slot: "Dinner",
+    stage: "Evening Batch Dispatch",
+    detail: "Rider crate pickup for 7:30–8:00 PM & 8:00–8:30 PM hostel drops"
+  }
+];
+
+// Seeded Student Deliveries so every Kitchen has realistic campus batch manifests
+const SEEDED_DELIVERIES = [
+  {
+    orderId: "DB-401",
+    kitchenId: "katori",
+    student: "Aarav Mehta (2nd Yr)",
+    hostelId: "hostel-a",
+    slot: "Lunch",
+    window: "12:30 – 1:00 PM",
+    diet: "Veg",
+    portion: "Standard (3 Phulka + Rice)",
+    spice: "Medium",
+    plan: "Monthly Plan",
+    status: "Scheduled"
+  },
+  {
+    orderId: "DB-402",
+    kitchenId: "katori",
+    student: "Priya Nair (3rd Yr)",
+    hostelId: "hostel-a",
+    slot: "Lunch",
+    window: "12:30 – 1:00 PM",
+    diet: "Veg",
+    portion: "All Roti (5 Phulka, no rice)",
+    spice: "Low oil & mild",
+    plan: "Weekly Plan",
+    status: "Scheduled"
+  },
+  {
+    orderId: "DB-403",
+    kitchenId: "katori",
+    student: "Rohan Kulkarni (1st Yr)",
+    hostelId: "north-block-b",
+    slot: "Lunch",
+    window: "1:00 – 1:30 PM",
+    diet: "Veg",
+    portion: "Rice Bowl (Extra Rice + 2 Roti)",
+    spice: "Medium",
+    plan: "Monthly Plan",
+    status: "Skipped Today"
+  },
+  {
+    orderId: "DB-404",
+    kitchenId: "katori",
+    student: "Sneha Verma (PG)",
+    hostelId: "sector-4-pg",
+    slot: "Dinner",
+    window: "7:30 – 8:00 PM",
+    diet: "Veg",
+    portion: "Standard (3 Phulka + Rice)",
+    spice: "Medium",
+    plan: "Weekly Plan",
+    status: "Scheduled"
+  },
+  {
+    orderId: "DB-405",
+    kitchenId: "maas-rasoi",
+    student: "Devansh Joshi (2nd Yr)",
+    hostelId: "hostel-a",
+    slot: "Lunch",
+    window: "12:30 – 1:00 PM",
+    diet: "Veg",
+    portion: "All Roti (5 Phulka, no rice)",
+    spice: "Medium",
+    plan: "Monthly Plan",
+    status: "Scheduled"
+  },
+  {
+    orderId: "DB-406",
+    kitchenId: "maas-rasoi",
+    student: "Ananya Rao (1st Yr)",
+    hostelId: "north-block-b",
+    slot: "Lunch",
+    window: "12:30 – 1:00 PM",
+    diet: "Veg",
+    portion: "Standard (3 Phulka + Rice)",
+    spice: "Low oil & mild",
+    plan: "Monthly Plan",
+    status: "Scheduled"
+  },
+  {
+    orderId: "DB-407",
+    kitchenId: "nimbu",
+    student: "Kabir Gill (3rd Yr)",
+    hostelId: "north-block-b",
+    slot: "Dinner",
+    window: "7:30 – 8:00 PM",
+    diet: "Non-Veg",
+    portion: "Standard (3 Phulka + Rice)",
+    spice: "Extra spicy",
+    plan: "Monthly Plan",
+    status: "Scheduled"
+  },
+  {
+    orderId: "DB-408",
+    kitchenId: "nimbu",
+    student: "Ishaan Sharma (2nd Yr)",
+    hostelId: "hostel-a",
+    slot: "Lunch",
+    window: "12:30 – 1:00 PM",
+    diet: "Non-Veg",
+    portion: "Rice Bowl (Extra Rice + 2 Roti)",
+    spice: "Medium",
+    plan: "Weekly Plan",
+    status: "Scheduled"
+  },
+  {
+    orderId: "DB-409",
+    kitchenId: "hostel-tiffin",
+    student: "Yashika Garg (1st Yr)",
+    hostelId: "hostel-a",
+    slot: "Lunch",
+    window: "12:30 – 1:00 PM",
+    diet: "Veg",
+    portion: "Standard (3 Phulka + Rice)",
+    spice: "Medium",
+    plan: "Weekly Plan",
+    status: "Scheduled"
+  }
+];
+
+// Merge built-in kitchens with any custom partner-registered kitchens & menu edits
+function getAllKitchens() {
+  const customKitchens = JSON.parse(localStorage.getItem("dabba_custom_kitchens") || "[]");
+  const menuOverrides = JSON.parse(localStorage.getItem("dabba_menu_overrides") || "{}");
+
+  return [...KITCHENS, ...customKitchens].map((k) => {
+    if (menuOverrides[k.id]) {
+      return {
+        ...k,
+        todayMeals: { ...k.todayMeals, ...(menuOverrides[k.id].todayMeals || {}) },
+        weeklyMenu: menuOverrides[k.id].weeklyMenu || k.weeklyMenu
+      };
+    }
+    return k;
+  });
+}
+
